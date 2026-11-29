@@ -1,0 +1,216 @@
+[
+ {
+  "format": "Research breakdown",
+  "description": "Open with a surprising claim, name the study or expert, break the findings into short emoji bullets, then say what it means for the reader and ask a question.",
+  "best_for": "[\"Body\",\"Business\"]",
+  "post_count": 18,
+  "post_ids": [
+   "4274d6e7-2934-817c-a397-cb14fbbc7a4d",
+   "4274d6e7-2934-813e-ae8d-d3b21a1e5a44",
+   "4274d6e7-2934-8119-b14f-c2b0be7d4ab6",
+   "4274d6e7-2934-8165-b710-c3ed155577c9",
+   "4274d6e7-2934-81ca-8345-c62ca418b9dd",
+   "4274d6e7-2934-812d-a663-c362a451e1d0",
+   "4274d6e7-2934-81e7-adbd-fb8c6fa1a8bf",
+   "4274d6e7-2934-815c-bd0a-e7c6a2d2b67d",
+   "4274d6e7-2934-8170-9f6f-f489d1af3ca3",
+   "4274d6e7-2934-81f0-bf17-eb309fd65d2d",
+   "4274d6e7-2934-8168-879b-ec4c5bf14728",
+   "4274d6e7-2934-8149-bf8d-c3335a12e6ab",
+   "4274d6e7-2934-81bf-b48d-cc235e777f00",
+   "4274d6e7-2934-81ff-b8c2-d4f52ad95416",
+   "4274d6e7-2934-81d0-9e2d-ec739acf4fd0",
+   "4274d6e7-2934-8101-8bf4-c819e03d233a",
+   "4274d6e7-2934-8175-b45d-fdab03df0dee",
+   "4274d6e7-2934-818f-a7c9-f1a0ec318ded"
+  ],
+  "notion_id": "4274d6e7-2934-810a-aaf2-da85291af268",
+  "notion_url": "https://app.notion.com/4274d6e72934810aaaf2da85291af268",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "One-line take",
+  "description": "One or two sharp sentences, sometimes with an image. No setup.",
+  "best_for": "[\"Business\",\"Body\"]",
+  "post_count": 8,
+  "post_ids": [
+   "4274d6e7-2934-812a-85e2-c1c2458408bb",
+   "4274d6e7-2934-81a3-a01b-d21026210dfe",
+   "4274d6e7-2934-818b-8721-f0eaa8d6ad0d",
+   "4274d6e7-2934-818d-b48b-eb9431ab6444",
+   "4274d6e7-2934-8172-9402-f5d9b130ff98",
+   "4274d6e7-2934-8140-b54e-f7559f96e564",
+   "4274d6e7-2934-8148-88d1-fc25a9b4f87c",
+   "4274d6e7-2934-81cf-abba-d6c4e9372625"
+  ],
+  "notion_id": "4274d6e7-2934-812f-bc01-c1ffd5a1d02d",
+  "notion_url": "https://app.notion.com/4274d6e72934812fbc01c1ffd5a1d02d",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Shout-out list",
+  "description": "Celebrate people or things Brian loves, as a tagged list.",
+  "best_for": "[\"Room\",\"Personal\"]",
+  "post_count": 3,
+  "post_ids": [
+   "4274d6e7-2934-811c-89de-d97557d6ca93",
+   "4274d6e7-2934-8123-9474-c34354e1fc7a",
+   "4274d6e7-2934-81b0-85f1-fdd3e7d8ea60"
+  ],
+  "notion_id": "4274d6e7-2934-8165-857d-fbab99c82f17",
+  "notion_url": "https://app.notion.com/4274d6e729348165857dfbab99c82f17",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "News reaction",
+  "description": "Name the headline, essay or announcement, add Brian's take and what it means, link in the comments.",
+  "best_for": "[\"Business\"]",
+  "post_count": 14,
+  "post_ids": [
+   "4274d6e7-2934-81b9-9f66-f34749bad427",
+   "4274d6e7-2934-8100-b165-ca126afcafd2",
+   "4274d6e7-2934-81cb-bd64-e361f057e3f8",
+   "4274d6e7-2934-81ea-8a41-ffa823175906",
+   "4274d6e7-2934-8126-8c8e-fcda670ae1ba",
+   "4274d6e7-2934-8168-9b39-ccaf8ebb89f6",
+   "4274d6e7-2934-819b-a9f2-ef18a446b5aa",
+   "4274d6e7-2934-81e3-be83-dbe2bfe7fd7e",
+   "4274d6e7-2934-81b8-bb43-c507ee2bc32d",
+   "4274d6e7-2934-8103-b5d0-d6b3ee06f409",
+   "4274d6e7-2934-81eb-9c7d-d9c9739c763c",
+   "4274d6e7-2934-81d8-9515-c15185d322de",
+   "4274d6e7-2934-819f-b935-ca6d3aefc9f0",
+   "4274d6e7-2934-812c-aa20-f94cd8ee1a36"
+  ],
+  "notion_id": "4274d6e7-2934-816e-af62-f56be39029cd",
+  "notion_url": "https://app.notion.com/4274d6e72934816eaf62f56be39029cd",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Moment to lesson",
+  "description": "Start in a specific scene from the day (place, time, person), name the realization, land the lesson, close with a question.",
+  "best_for": "[\"Body\",\"Business\",\"Room\",\"Personal\"]",
+  "post_count": 18,
+  "post_ids": [
+   "4274d6e7-2934-81b2-806f-f32d08899b68",
+   "4274d6e7-2934-8153-85f8-ca551cd760b9",
+   "4274d6e7-2934-8154-8811-f4cc26335f56",
+   "4274d6e7-2934-8118-a3b4-f416d16852a5",
+   "4274d6e7-2934-8146-a429-ea5b8654f6af",
+   "4274d6e7-2934-818a-b8ff-e8880a1a1bb4",
+   "4274d6e7-2934-81df-be6f-f32fa0d16ad4",
+   "4274d6e7-2934-8189-a7c3-d903f1c47dcd",
+   "4274d6e7-2934-81b3-b109-d15871a37722",
+   "4274d6e7-2934-81cd-ba82-da08a2211a2e",
+   "4274d6e7-2934-81ce-ae56-dc271b6ed9c9",
+   "4274d6e7-2934-81ba-852e-c6f3cecd27a6",
+   "4274d6e7-2934-8142-8f77-c8db8ff30cef",
+   "4274d6e7-2934-81c7-964a-d122d63b5bd1",
+   "4274d6e7-2934-813a-8808-e1eda7a2cd06",
+   "4274d6e7-2934-8104-b470-dd21542b99db",
+   "4274d6e7-2934-8185-86e0-db2f989fa04d",
+   "4274d6e7-2934-812f-b146-eea707ed6d3f"
+  ],
+  "notion_id": "4274d6e7-2934-817d-a0f3-c755d6b1e03b",
+  "notion_url": "https://app.notion.com/4274d6e72934817da0f3c755d6b1e03b",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Essay teaser",
+  "description": "Tease a new Athletic & Aware piece: lead with the essay's sharpest line, two or three lines of the idea, link in the comments.",
+  "best_for": "[\"Body\"]",
+  "post_count": 11,
+  "post_ids": [
+   "4274d6e7-2934-81bb-9f6e-c1a133a620fb",
+   "4274d6e7-2934-815e-93c7-ca07a215c189",
+   "4274d6e7-2934-812f-9d8f-dce54ad07364",
+   "4274d6e7-2934-8134-866d-c0187630f367",
+   "4274d6e7-2934-8194-a314-ca39b647fd99",
+   "4274d6e7-2934-8152-a76e-ffd5f1e092fb",
+   "4274d6e7-2934-8169-bc0d-eda02b89dfb7",
+   "4274d6e7-2934-81e1-a01a-dfd54f77c182",
+   "4274d6e7-2934-81a8-a0ce-d7fb1d8f11c2",
+   "4274d6e7-2934-81f3-9783-f5c61d4d610b",
+   "4274d6e7-2934-819b-b05e-ef04c276fb40"
+  ],
+  "notion_id": "4274d6e7-2934-8183-bfdf-eb71f6018ef1",
+  "notion_url": "https://app.notion.com/4274d6e729348183bfdfeb71f6018ef1",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Reshare with comment",
+  "description": "A short note on someone else's post or link.",
+  "best_for": "[\"Business\",\"Body\",\"Room\"]",
+  "post_count": 8,
+  "post_ids": [
+   "4274d6e7-2934-81be-8819-df622ab18e53",
+   "4274d6e7-2934-81f8-9e05-ffc3d972fc4f",
+   "4274d6e7-2934-812a-a966-e18d7fd7da67",
+   "4274d6e7-2934-8194-b3b2-c723ad117f80",
+   "4274d6e7-2934-8180-adf5-e4c66ff1f8f7",
+   "4274d6e7-2934-81fc-929d-ff4f66a33ab3",
+   "4274d6e7-2934-814e-a0f1-e3b0abceb2cb",
+   "4274d6e7-2934-81bb-81f1-fefe8562a15f"
+  ],
+  "notion_id": "4274d6e7-2934-8189-8496-ec7bb235729d",
+  "notion_url": "https://app.notion.com/4274d6e7293481898496ec7bb235729d",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Event recap",
+  "description": "Gratitude for a room, tag hosts and people, two to four takeaways, photos attached.",
+  "best_for": "[\"Room\"]",
+  "post_count": 12,
+  "post_ids": [
+   "4274d6e7-2934-819b-8614-ccb3004077e4",
+   "4274d6e7-2934-812e-ac85-fd2b881e875b",
+   "4274d6e7-2934-818e-94d3-ce076984a65c",
+   "4274d6e7-2934-814f-afb0-dfd0f1cbf28e",
+   "4274d6e7-2934-816c-87e4-e784a646f030",
+   "4274d6e7-2934-8167-945d-c366446d9ef0",
+   "4274d6e7-2934-81bc-b50e-e0da84d77b35",
+   "4274d6e7-2934-8120-a741-c6ab0dee8a82",
+   "4274d6e7-2934-8167-9843-eb7211849779",
+   "4274d6e7-2934-81de-a298-cd75a8c17de5",
+   "4274d6e7-2934-8121-b094-df63f3213077",
+   "4274d6e7-2934-8128-ad87-ebd2dc9c3a6c"
+  ],
+  "notion_id": "4274d6e7-2934-818a-a658-fead32e73f27",
+  "notion_url": "https://app.notion.com/4274d6e72934818aa658fead32e73f27",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Invite / announcement",
+  "description": "An event or community invite: what, when, where, who it's for, and how to join.",
+  "best_for": "[\"Room\"]",
+  "post_count": 7,
+  "post_ids": [
+   "4274d6e7-2934-819a-97d3-eb4e1514289c",
+   "4274d6e7-2934-8197-8cd1-d68d9dbb84d3",
+   "4274d6e7-2934-8114-900d-cf70e93f3b14",
+   "4274d6e7-2934-812b-8792-d13d4983c22a",
+   "4274d6e7-2934-8120-b743-d065a259b228",
+   "4274d6e7-2934-81b5-80d7-f9c9d24579ab",
+   "4274d6e7-2934-8175-935e-d86ae339b9e5"
+  ],
+  "notion_id": "4274d6e7-2934-818f-8e93-d0c1e8bba1d3",
+  "notion_url": "https://app.notion.com/4274d6e72934818f8e93d0c1e8bba1d3",
+  "created_time": "2026-11-29T03:34:45Z"
+ },
+ {
+  "format": "Coach's lens",
+  "description": "An athletic or coaching scenario applied to business, leadership or the body.",
+  "best_for": "[\"Business\",\"Body\"]",
+  "post_count": 5,
+  "post_ids": [
+   "4274d6e7-2934-8155-91ac-fb7ba6fad1a8",
+   "4274d6e7-2934-8135-9706-c3aa6c64e1ea",
+   "4274d6e7-2934-81b8-8855-e1c4d3cfaf36",
+   "4274d6e7-2934-81b7-93c0-ca3be06eb538",
+   "4274d6e7-2934-81c5-a2dc-ca4ee04e0e30"
+  ],
+  "notion_id": "4274d6e7-2934-81d5-8f87-df434ec490e4",
+  "notion_url": "https://app.notion.com/4274d6e7293481d58f87df434ec490e4",
+  "created_time": "2026-11-29T03:34:45Z"
+ }
+]

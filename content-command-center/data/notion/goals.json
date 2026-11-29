@@ -1,0 +1,45 @@
+[
+ {
+  "goal": "LinkedIn posts this month",
+  "order": 1,
+  "period": "This month",
+  "target": 9,
+  "manual_count": null,
+  "due": null,
+  "pillars": [
+   "Body",
+   "Business",
+   "Room"
+  ],
+  "note": "Counts itself · 3 per pillar",
+  "how_it_updates": "Live. Counts Posted and Follow-up posts with a Publish date this month that are linked to a pillar. Target = 3 per pillar (2 posts a week).",
+  "notion_id": "4274d6e7-2934-8184-9c76-d56f125b3e71",
+  "notion_url": "https://app.notion.com/4274d6e7293481849c76d56f125b3e71"
+ },
+ {
+  "goal": "Athletic & Aware issues this month",
+  "order": 2,
+  "period": "This month",
+  "target": 4,
+  "manual_count": 0,
+  "due": null,
+  "pillars": [],
+  "note": "Last issue Aug 14 · Control and Congestion",
+  "how_it_updates": "By hand. Target 4 comes from the old 1-essay-a-week plan; Substack cadence isn't set yet, so change it. Last issue: Control and Congestion, Aug 14 2026.",
+  "notion_id": "4274d6e7-2934-81d4-a910-f4fa6464c44f",
+  "notion_url": "https://app.notion.com/4274d6e7293481d4a910f4fa6464c44f"
+ },
+ {
+  "goal": "Speaking & advisory inquiries",
+  "order": 3,
+  "period": "By Q2 2027",
+  "target": 2,
+  "manual_count": 0,
+  "due": "2027-06-30",
+  "pillars": [],
+  "note": "North star · by Q2 2027",
+  "how_it_updates": "By hand. Match the number of real inquiries logged in Inquiries.",
+  "notion_id": "4274d6e7-2934-81e5-b95e-d452a8ea0eb8",
+  "notion_url": "https://app.notion.com/4274d6e7293481e5b95ed452a8ea0eb8"
+ }
+]
