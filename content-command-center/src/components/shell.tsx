@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Bolt, ChannelFace } from "./bits";
+import { Bolt, ChannelDot } from "./bits";
 import { Dialogs, type DialogFormat, type DialogPost } from "./dialogs";
 import { syncBuffer } from "@/app/actions";
 import { CHANNELS, type ChannelKey } from "@/lib/types";
@@ -125,7 +125,7 @@ export function Shell({
             .filter((item) => item.key === "LinkedIn" || item.key === "X" || item.key === "Threads")
             .map((item) => (
               <Link key={item.key} href={channelHref(channel === item.key ? null : item.key)} className={channel === item.key ? "channel-link active" : "channel-link"} onClick={() => setOpen(false)}>
-                <ChannelFace channel={item.key} avatarUrl={item.avatarUrl} />
+                <ChannelDot channel={item.key} />
                 <span>{item.key}</span>
                 <span className="channel-count">{item.count}</span>
               </Link>
@@ -168,15 +168,12 @@ export function Shell({
             <Link href={channelHref(null)} className={!channel ? "chip-link all active" : "chip-link all"}>
               All channels
             </Link>
-            {CHANNELS.map((key) => {
-              const meta = channels.find((item) => item.key === key);
-              return (
-                <Link key={key} href={channelHref(key)} className={channel === key ? "chip-link active" : "chip-link"}>
-                  <ChannelFace channel={key} avatarUrl={meta?.avatarUrl} />
-                  {key}
-                </Link>
-              );
-            })}
+            {CHANNELS.map((key) => (
+              <Link key={key} href={channelHref(key)} className={channel === key ? "chip-link active" : "chip-link"}>
+                <ChannelDot channel={key} />
+                {key}
+              </Link>
+            ))}
           </div>
           <div className="top-actions">
             <SyncControl initial={syncLabel} />

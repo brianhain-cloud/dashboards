@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bar, Bolt, PillarChip, StatusChip } from "@/components/bits";
+import { Bar, PillarChip, StatusChip } from "@/components/bits";
 import { getDb } from "@/lib/get-db";
 import { goalProgress, isStuckDrafting, linkedInProgress, nextDue, pipeline } from "@/lib/metrics";
 import { selectPlanningWeek } from "@/lib/metrics";
@@ -38,31 +38,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       <p className="lede">{db.settings.tagline}</p>
 
-      <section className="actions">
-        <Link className="action primary" href={query({ idea: "1", pillar, channel })}>
-          <span className="action-icon">
-            <Bolt size={16} />
-          </span>
-          <span>
-            <strong>New idea</strong>
-            <span>Drop it in the idea bank</span>
-          </span>
-        </Link>
-        <Link className="action" href={query({ compose: "1", pillar, channel })}>
-          <span className="action-icon">✎</span>
-          <span>
-            <strong>Draft a post</strong>
-            <span>Start from a format</span>
-          </span>
-        </Link>
-        <Link className="action" href={query({ metrics: "1", pillar, channel })}>
-          <span className="action-icon">▮</span>
-          <span>
-            <strong>Log metrics</strong>
-            <span>Reach, comments, inquiries</span>
-          </span>
-        </Link>
-      </section>
+      <p className="actions">
+        <Link href={query({ idea: "1", pillar, channel })}>New idea</Link>
+        <Link href={query({ compose: "1", pillar, channel })}>Draft a post</Link>
+        <Link href={query({ metrics: "1", pillar, channel })}>Log metrics</Link>
+      </p>
 
       <section className="card week-card">
         <div className="week-head">

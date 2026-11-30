@@ -35,7 +35,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <p className="lede">
-        {model.withImpressions} of {model.posts.length} published posts have impressions. Rate is (reactions + comments + reposts) ÷ impressions. Followers are not in the post metrics Buffer or Notion gave us.
+        {model.withImpressions} of {model.posts.length} published posts include impressions. Rate is reactions, comments, and reposts divided by impressions.
       </p>
       <div className="toolbar">
         <div className="seg">
@@ -56,22 +56,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </form>
       </div>
       <section className="kpis">
-        <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} hint="Times shown" />
-        <Kpi label="Engagements" value={formatNumber(engagements)} hint="Reactions, comments, reposts" />
+        <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} />
+        <Kpi label="Engagements" value={formatNumber(engagements)} />
         <Kpi label="Engagement rate" value={formatPercent(overallRate)} hint={`Median ${formatPercent(model.medianRate)}`} />
-        <Kpi label="Followers" value="—" hint="Not in post metrics" />
       </section>
-      <div className="goals">
-        {model.channels.map((item) => (
-          <article key={item.key} className="card kpi">
-            <span>{item.key}</span>
-            <strong>{item.posts ? formatNumber(item.impressions) : "—"}</strong>
-            <p className="muted" style={{ margin: "4px 0 0" }}>
-              {item.posts ? `${item.posts} posts · ${formatPercent(item.medianRate)} median` : item.key === "Instagram" || item.key === "Substack" ? "Manual channel. No API feed." : "No posts yet."}
-            </p>
-          </article>
-        ))}
-      </div>
       <div className="chart-grid">
         <article className="card chart-card">
           <h3>Impressions and reactions by month</h3>
@@ -111,8 +99,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <h2>Top posts</h2>
       </div>
       <TopTable title="By impressions" posts={model.topByImpressions} />
-      <TopTable title="By reactions" posts={model.topByReactions} />
-      <TopTable title="By engagement rate" posts={model.topByRate} />
+      <details>
+        <summary className="muted">More sorts</summary>
+        <TopTable title="By reactions" posts={model.topByReactions} />
+        <TopTable title="By engagement rate" posts={model.topByRate} />
+      </details>
     </>
   );
 }

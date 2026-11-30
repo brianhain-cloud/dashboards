@@ -1,13 +1,5 @@
 import type { ChannelKey, Pillar, PostStatus } from "@/lib/types";
 
-const CHANNEL_COLOR: Record<string, string> = {
-  LinkedIn: "#0a66c2",
-  X: "#111111",
-  Threads: "#111111",
-  Instagram: "#d62976",
-  Substack: "#ff6719",
-};
-
 export function Bolt({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -16,13 +8,19 @@ export function Bolt({ size = 18 }: { size?: number }) {
   );
 }
 
+export function ChannelDot({ channel }: { channel: string }) {
+  return <span className={`cdot c-${channel.toLowerCase()}`} title={channel} />;
+}
+
 export function ChannelFace({ channel, avatarUrl }: { channel: string; avatarUrl?: string | null }) {
-  const letter = channel === "X" ? "𝕏" : channel.slice(0, 1);
-  return (
-    <span className="avatar" style={{ background: CHANNEL_COLOR[channel] ?? "#64748b" }} title={channel}>
-      {avatarUrl ? <img src={avatarUrl} alt="" /> : letter}
-    </span>
-  );
+  if (avatarUrl) {
+    return (
+      <span className="avatar" title={channel}>
+        <img src={avatarUrl} alt="" />
+      </span>
+    );
+  }
+  return <ChannelDot channel={channel} />;
 }
 
 export function PillarChip({ pillar }: { pillar: Pillar | null }) {
