@@ -30,8 +30,14 @@ export function PillarChip({ pillar }: { pillar: Pillar | null }) {
   return <span className={`mini ${pillar.toLowerCase()}`}>{pillar}</span>;
 }
 
+export function statusLabel(status: PostStatus): string {
+  if (status === "Posted") return "Published";
+  if (status === "Drafting") return "Draft";
+  return status;
+}
+
 export function StatusChip({ status }: { status: PostStatus }) {
-  return <span className="chip">{status}</span>;
+  return <span className={`status-pill ${status.toLowerCase()}`}>{statusLabel(status)}</span>;
 }
 
 export function ChannelFaces({ channels, avatars }: { channels: ChannelKey[]; avatars?: Record<string, string | null> }) {

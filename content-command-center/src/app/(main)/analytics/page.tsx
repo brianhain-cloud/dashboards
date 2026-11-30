@@ -3,7 +3,7 @@ import { BreakdownChart, TrendChart } from "@/components/charts";
 import { getDb } from "@/lib/get-db";
 import { buildAnalytics, engagementRate, formatNumber, formatPercent } from "@/lib/metrics";
 import { formatShortDate, isoToKey } from "@/lib/time";
-import { CHANNELS, isChannel, isPillar } from "@/lib/types";
+import { isChannel, isPillar } from "@/lib/types";
 
 export const metadata = { title: "Analytics" };
 
@@ -12,50 +12,54 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const db = await getDb();
   const pillar = isPillar(params.pillar) ? params.pillar : null;
   const channel = isChannel(params.channel) ? params.channel : null;
-  const range = params.range === "90" ? "90" : "all";
+  const range = params.range === "7" || params.range === "30" || params.range === "90" ? params.range : "all";
   const now = new Date();
-  const cutoff = range === "90" ? now.getTime() - 90 * 86_400_000 : null;
+  const fromMs = params.from ? new Date(`${params.from}T00:00:00Z`).getTime() : null;
+  const toMs = params.to ? new Date(`${params.to}T23:59:59Z`).getTime() : null;
+  const presetMs = range === "all" ? null : now.getTime() - Number(range) * 86_400_000;
   const posts = db.posts.filter((post) => {
     if (pillar && post.pillar !== pillar) return false;
     if (channel && !post.channels.includes(channel)) return false;
-    if (cutoff && post.date && new Date(post.date).getTime() < cutoff) return false;
+    if (!post.date) return true;
+    const time = new Date(post.date).getTime();
+    if (fromMs != null && time < fromMs) return false;
+    if (toMs != null && time > toMs) return false;
+    if (fromMs == null && toMs == null && presetMs != null && time < presetMs) return false;
     return true;
   });
   const model = buildAnalytics(posts, db.formats);
-  const pillarQuery = pillar ? `&pillar=${pillar}` : "";
+  const queryBase = `${channel ? `&channel=${channel}` : ""}${pillar ? `&pillar=${pillar}` : ""}`;
+  const engagements = model.totals.reactions + model.totals.comments + model.totals.reposts;
+  const overallRate = model.totals.impressions > 0 ? (engagements / model.totals.impressions) * 100 : null;
 
   return (
     <>
-      <header className="page-head">
-        <h1 className="page-title">Analytics</h1>
-        <p>
-          {model.withImpressions} of {model.posts.length} posted rows have impressions. Engagement rate is computed here as (reactions + comments + reposts) ÷ impressions. Reposts were empty in the Notion export, so they count as zero until you log them. Reach is shown separately and is not the denominator.
-        </p>
-      </header>
+      <p className="lede">
+        {model.withImpressions} of {model.posts.length} published posts have impressions. Rate is (reactions + comments + reposts) ÷ impressions. Followers are not in the post metrics Buffer or Notion gave us.
+      </p>
       <div className="toolbar">
-        <div className="filters">
-          <Link className={!channel ? "filter active" : "filter"} href={`/analytics?range=${range}${pillarQuery}`}>
-            All channels
-          </Link>
-          {CHANNELS.map((item) => (
-            <Link key={item} className={channel === item ? "filter active" : "filter"} href={`/analytics?channel=${item}&range=${range}${pillarQuery}`}>
-              {item}
+        <div className="seg">
+          {(["7", "30", "90", "all"] as const).map((item) => (
+            <Link key={item} className={!params.from && !params.to && range === item ? "active" : ""} href={`/analytics?range=${item}${queryBase}`}>
+              {item === "all" ? "All" : `${item}d`}
             </Link>
           ))}
         </div>
-        <Link className={range === "all" ? "filter active" : "filter"} href={`/analytics?range=all${channel ? `&channel=${channel}` : ""}${pillarQuery}`}>
-          All time
-        </Link>
-        <Link className={range === "90" ? "filter active" : "filter"} href={`/analytics?range=90${channel ? `&channel=${channel}` : ""}${pillarQuery}`}>
-          Last 90 days
-        </Link>
+        <form className="toolbar" method="get" style={{ margin: 0 }}>
+          {channel ? <input type="hidden" name="channel" value={channel} /> : null}
+          {pillar ? <input type="hidden" name="pillar" value={pillar} /> : null}
+          <input type="date" name="from" defaultValue={params.from ?? ""} aria-label="From" />
+          <input type="date" name="to" defaultValue={params.to ?? ""} aria-label="To" />
+          <button className="btn" type="submit">
+            Apply
+          </button>
+        </form>
       </div>
       <section className="kpis">
-        <Kpi label="Posted" value={formatNumber(model.totals.posts)} />
-        <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} />
-        <Kpi label="Reach" value={formatNumber(model.totals.reach)} />
-        <Kpi label="Reactions" value={formatNumber(model.totals.reactions)} />
-        <Kpi label="Median eng. rate" value={formatPercent(model.medianRate)} />
+        <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} hint="Times shown" />
+        <Kpi label="Engagements" value={formatNumber(engagements)} hint="Reactions, comments, reposts" />
+        <Kpi label="Engagement rate" value={formatPercent(overallRate)} hint={`Median ${formatPercent(model.medianRate)}`} />
+        <Kpi label="Followers" value="—" hint="Not in post metrics" />
       </section>
       <div className="goals">
         {model.channels.map((item) => (
@@ -113,11 +117,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <article className="card kpi">
       <span>{label}</span>
       <strong>{value}</strong>
+      {hint ? <p className="muted">{hint}</p> : null}
     </article>
   );
 }

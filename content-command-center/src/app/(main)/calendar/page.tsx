@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/get-db";
 import { selectPlanningWeek } from "@/lib/metrics";
 import { addDaysKey, formatLongDate, formatRange, formatShortDate, formatTimeEt, isoToKey, monthGrid, monthKeyFromKey, shiftMonth, weekStartKeyFromKey } from "@/lib/time";
-import { isPillar } from "@/lib/types";
+import { isChannel, isPillar } from "@/lib/types";
 
 export const metadata = { title: "Calendar" };
 
@@ -11,46 +11,45 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const db = await getDb();
   const now = new Date();
   const pillar = isPillar(params.pillar) ? params.pillar : null;
-  const plan = selectPlanningWeek(now, db.posts, db.settings.weeklyPostTarget, pillar);
+  const channel = isChannel(params.channel) ? params.channel : null;
+  const scoped = db.posts.filter((post) => !channel || post.channels.includes(channel));
+  const plan = selectPlanningWeek(now, scoped, db.settings.weeklyPostTarget, pillar);
   const view = params.view === "month" ? "month" : "week";
   const start = weekStartKeyFromKey(params.start ?? plan.start);
   const end = addDaysKey(start, 6);
   const days = Array.from({ length: 7 }, (_, index) => addDaysKey(start, index));
   const month = params.month ?? monthKeyFromKey(start);
-  const posts = db.posts.filter((post) => !pillar || post.pillar === pillar);
-  const pillarQuery = pillar ? `&pillar=${pillar}` : "";
+  const posts = scoped.filter((post) => !pillar || post.pillar === pillar);
+  const extra = `${pillar ? `&pillar=${pillar}` : ""}${channel ? `&channel=${channel}` : ""}`;
 
   return (
     <>
-      <header className="page-head">
-        <h1 className="page-title">Calendar</h1>
-        <p>Dates are shown in America/New_York. Nothing here is a Buffer queue.</p>
-      </header>
+      <p className="lede">America/New_York. This calendar plans posts. It does not publish them.</p>
       <div className="toolbar">
         <div className="view-toggle">
-          <Link href={`/calendar?view=week&start=${start}${pillarQuery}`} className={view === "week" ? "active" : ""}>
+          <Link href={`/calendar?view=week&start=${start}${extra}`} className={view === "week" ? "active" : ""}>
             Week
           </Link>
-          <Link href={`/calendar?view=month&month=${month}${pillarQuery}`} className={view === "month" ? "active" : ""}>
+          <Link href={`/calendar?view=month&month=${month}${extra}`} className={view === "month" ? "active" : ""}>
             Month
           </Link>
         </div>
         {view === "week" ? (
           <>
-            <Link className="btn" href={`/calendar?view=week&start=${addDaysKey(start, -7)}${pillarQuery}`}>
+            <Link className="btn" href={`/calendar?view=week&start=${addDaysKey(start, -7)}${extra}`}>
               Previous
             </Link>
-            <Link className="btn" href={`/calendar?view=week&start=${addDaysKey(start, 7)}${pillarQuery}`}>
+            <Link className="btn" href={`/calendar?view=week&start=${addDaysKey(start, 7)}${extra}`}>
               Next
             </Link>
             <strong>{formatRange(start, end)}</strong>
           </>
         ) : (
           <>
-            <Link className="btn" href={`/calendar?view=month&month=${shiftMonth(month, -1)}${pillarQuery}`}>
+            <Link className="btn" href={`/calendar?view=month&month=${shiftMonth(month, -1)}${extra}`}>
               Previous
             </Link>
-            <Link className="btn" href={`/calendar?view=month&month=${shiftMonth(month, 1)}${pillarQuery}`}>
+            <Link className="btn" href={`/calendar?view=month&month=${shiftMonth(month, 1)}${extra}`}>
               Next
             </Link>
             <strong>{formatLongDate(`${month}-01`).replace(/^[A-Za-z]+ /, "")}</strong>

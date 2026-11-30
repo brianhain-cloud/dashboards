@@ -5,22 +5,24 @@ import { goalProgress, isStuckDrafting, linkedInProgress, nextDue, pipeline } fr
 import { selectPlanningWeek } from "@/lib/metrics";
 import { calendarDaysBetween, formatLongDate, formatRange, formatShortDate, formatTimeEt, isoToKey, zonedKey } from "@/lib/time";
 import type { Pillar, Post } from "@/lib/types";
-import { isPillar } from "@/lib/types";
+import { isChannel, isPillar } from "@/lib/types";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
   const db = await getDb();
   const now = new Date();
   const pillar = isPillar(params.pillar) ? params.pillar : null;
+  const channel = isChannel(params.channel) ? params.channel : null;
   const stage = params.stage ?? "all";
-  const week = selectPlanningWeek(now, db.posts, db.settings.weeklyPostTarget, pillar);
-  const due = nextDue(now, db.posts, pillar);
-  const cards = pipeline(db.posts, stage, pillar);
-  const counts = countStages(db.posts, pillar);
-  const drafting = db.posts.filter((post) => post.status === "Drafting" && (!pillar || post.pillar === pillar));
+  const scoped = channel ? db.posts.filter((post) => post.channels.includes(channel)) : db.posts;
+  const week = selectPlanningWeek(now, scoped, db.settings.weeklyPostTarget, pillar);
+  const due = nextDue(now, scoped, pillar);
+  const cards = pipeline(scoped, stage, pillar);
+  const counts = countStages(scoped, pillar);
+  const drafting = scoped.filter((post) => post.status === "Drafting" && (!pillar || post.pillar === pillar));
   const stuck = drafting.filter((post) => isStuckDrafting(post, now));
   const todayKey = zonedKey(now);
-  const posted = db.posts
+  const posted = scoped
     .filter((post) => post.status === "Posted" && post.date && (!pillar || post.pillar === pillar))
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   const recent = posted.filter((post) => {
@@ -34,13 +36,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <header className="page-head">
-        <h1 className="page-title">Content Command Center</h1>
-        <p className="tagline">{db.settings.tagline}</p>
-      </header>
+      <p className="lede">{db.settings.tagline}</p>
 
       <section className="actions">
-        <Link className="action primary" href={query({ idea: "1", pillar })}>
+        <Link className="action primary" href={query({ idea: "1", pillar, channel })}>
           <span className="action-icon">
             <Bolt size={16} />
           </span>
@@ -49,14 +48,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <span>Drop it in the idea bank</span>
           </span>
         </Link>
-        <Link className="action" href={query({ compose: "1", pillar })}>
+        <Link className="action" href={query({ compose: "1", pillar, channel })}>
           <span className="action-icon">✎</span>
           <span>
             <strong>Draft a post</strong>
             <span>Start from a format</span>
           </span>
         </Link>
-        <Link className="action" href={query({ metrics: "1", pillar })}>
+        <Link className="action" href={query({ metrics: "1", pillar, channel })}>
           <span className="action-icon">▮</span>
           <span>
             <strong>Log metrics</strong>
@@ -178,20 +177,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="section-head">
         <h2>Pipeline</h2>
         <div className="filters">
-          <Filter href={query({ pillar })} active={stage === "all"}>
+          <Filter href={query({ pillar, channel })} active={stage === "all"}>
             All
           </Filter>
-          <Filter href={query({ pillar, stage: "ideas" })} active={stage === "ideas"}>
+          <Filter href={query({ pillar, channel, stage: "ideas" })} active={stage === "ideas"}>
             Ideas {counts.Idea}
           </Filter>
-          <Filter href={query({ pillar, stage: "drafting" })} active={stage === "drafting"}>
+          <Filter href={query({ pillar, channel, stage: "drafting" })} active={stage === "drafting"}>
             Drafting {counts.Drafting}
           </Filter>
-          <Filter href={query({ pillar, stage: "scheduled" })} active={stage === "scheduled"}>
+          <Filter href={query({ pillar, channel, stage: "scheduled" })} active={stage === "scheduled"}>
             Scheduled {counts.Scheduled}
           </Filter>
-          <Filter href={query({ pillar, stage: "posted" })} active={stage === "posted"}>
-            Posted {counts.Posted}
+          <Filter href={query({ pillar, channel, stage: "posted" })} active={stage === "posted"}>
+            Published {counts.Posted}
           </Filter>
         </div>
       </div>
@@ -222,8 +221,9 @@ function Filter({ href, active, children }: { href: string; active: boolean; chi
   );
 }
 
-function query(values: { pillar?: Pillar | null; stage?: string; idea?: string; compose?: string; metrics?: string }) {
+function query(values: { pillar?: Pillar | null; channel?: string | null; stage?: string; idea?: string; compose?: string; metrics?: string }) {
   const params = new URLSearchParams();
+  if (values.channel) params.set("channel", values.channel);
   if (values.pillar) params.set("pillar", values.pillar);
   if (values.stage) params.set("stage", values.stage);
   if (values.idea) params.set("idea", values.idea);

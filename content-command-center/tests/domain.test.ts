@@ -77,6 +77,11 @@ test("sample data stays labeled and separate", () => {
   const sample = buildSampleDb();
   assert.equal(sample.dataset, "sample");
   assert.ok(sample.posts.every((post) => post.sample && post.title.startsWith("[Sample]")));
+  assert.ok(sample.posts.some((post) => post.channels.includes("LinkedIn") && post.status === "Posted"));
+  assert.ok(sample.posts.some((post) => post.channels.includes("X") && post.status === "Posted"));
+  assert.ok(sample.posts.some((post) => post.channels.includes("Threads")));
+  assert.ok(sample.posts.some((post) => post.status === "Drafting"));
+  assert.ok(sample.posts.some((post) => post.status === "Scheduled"));
   assert.ok(sample.settings.tagline.startsWith("[Sample]"));
   const real = buildNotionDb();
   assert.equal(real.posts.some((post) => post.title.includes("[Sample]")), false);
