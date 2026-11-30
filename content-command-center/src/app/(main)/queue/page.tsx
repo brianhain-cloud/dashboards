@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { EmptyState, PostRow } from "@/components/post-row";
 import { getDb } from "@/lib/get-db";
 import { formatLongDate, isoToKey } from "@/lib/time";
@@ -30,33 +31,51 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
     .sort((a, b) => (b.date ?? "0000").localeCompare(a.date ?? "0000"));
   const groups = groupByDay(rows);
 
+  const draftHref = `/?compose=1${channel ? `&channel=${channel}` : ""}`;
   return (
-    <>
-      <p className="lede">Planned and published posts. A draft saved here is not queued or published in Buffer.</p>
-      <form className="toolbar" method="get">
-        {pillar ? <input type="hidden" name="pillar" value={pillar} /> : null}
-        {channel ? <input type="hidden" name="channel" value={channel} /> : null}
-        {status ? <input type="hidden" name="status" value={status} /> : null}
-        <input name="q" defaultValue={params.q ?? ""} placeholder="Search posts" type="search" />
-        <button className="btn" type="submit">
-          Search
-        </button>
-      </form>
-      <div className="seg" style={{ marginBottom: 16 }}>
-        {TABS.map((tab) => {
-          const href = queueHref(tab.status, channel, pillar, params.q);
-          const active = (status ?? "") === tab.status;
-          return (
-            <Link key={tab.label} href={href} className={active ? "active" : ""}>
-              {tab.label}
-            </Link>
-          );
-        })}
+    <div className="panels">
+      <PageHeader
+        title={status === "Drafting" ? "Drafts" : "Queue"}
+        subtitle="Planned and published posts. A draft saved here is not queued or published in Buffer."
+        action={{ href: draftHref, label: "New draft" }}
+      />
+      <div className="panel-tools">
+        <form className="toolbar" method="get">
+          {pillar ? <input type="hidden" name="pillar" value={pillar} /> : null}
+          {channel ? <input type="hidden" name="channel" value={channel} /> : null}
+          {status ? <input type="hidden" name="status" value={status} /> : null}
+          <input name="q" defaultValue={params.q ?? ""} placeholder="Search posts" type="search" />
+          <button className="btn" type="submit">
+            Search
+          </button>
+        </form>
+        <div className="seg">
+          {TABS.map((tab) => {
+            const href = queueHref(tab.status, channel, pillar, params.q);
+            const active = (status ?? "") === tab.status;
+            return (
+              <Link key={tab.label} href={href} className={active ? "active" : ""}>
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
       </div>
       {rows.length === 0 ? (
-        <EmptyState title="Nothing in this view" body="Try another channel or status. New drafts stay drafts until you schedule them in Buffer yourself." />
+        <div className="panel">
+          <EmptyState title="Nothing in this view" body="Try another channel or status. New drafts stay drafts until you schedule them in Buffer yourself." />
+        </div>
       ) : (
-        <div className="queue">
+        <div className="panel queue-panel">
+          <div className="q-head">
+            <span>Time</span>
+            <span />
+            <span>Post</span>
+            <span>Status</span>
+            <span>Pillar</span>
+            <span>Impr.</span>
+            <span>Rate</span>
+          </div>
           {groups.map((group) => (
             <section key={group.key}>
               <h2 className="day-label">{group.label}</h2>
@@ -67,7 +86,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 

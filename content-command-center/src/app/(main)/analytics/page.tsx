@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BreakdownChart, TrendChart } from "@/components/charts";
+import { PageHeader } from "@/components/page-header";
 import { getDb } from "@/lib/get-db";
 import { buildAnalytics, engagementRate, formatNumber, formatPercent } from "@/lib/metrics";
 import { formatShortDate, isoToKey } from "@/lib/time";
@@ -33,10 +34,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const overallRate = model.totals.impressions > 0 ? (engagements / model.totals.impressions) * 100 : null;
 
   return (
-    <>
-      <p className="lede">
-        {model.withImpressions} of {model.posts.length} published posts include impressions. Rate is reactions, comments, and reposts divided by impressions.
-      </p>
+    <div className="panels">
+      <PageHeader
+        title="Analytics"
+        subtitle={`${model.withImpressions} of ${model.posts.length} published posts include impressions. Rate is reactions, comments, and reposts divided by impressions.`}
+      />
       <div className="toolbar">
         <div className="seg">
           {(["7", "30", "90", "all"] as const).map((item) => (
@@ -55,12 +57,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </button>
         </form>
       </div>
-      <section className="kpis">
+      <section className="panel kpis">
         <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} />
         <Kpi label="Engagements" value={formatNumber(engagements)} />
         <Kpi label="Engagement rate" value={formatPercent(overallRate)} hint={`Median ${formatPercent(model.medianRate)}`} />
       </section>
-      <div className="chart-grid">
+      <div className="panel chart-grid">
         <article className="card chart-card">
           <h3>Impressions and reactions by month</h3>
           {model.trends.length ? <TrendChart data={model.trends} /> : <p className="muted">No dated posts in this filter.</p>}
@@ -95,16 +97,18 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           : "Not enough posts to rank hours."}
         {" "}Above median means a post&apos;s rate is higher than the median of posts that have one ({formatPercent(model.medianRate)}).
       </p>
-      <div className="section-head">
-        <h2>Top posts</h2>
-      </div>
-      <TopTable title="By impressions" posts={model.topByImpressions} />
-      <details>
-        <summary className="muted">More sorts</summary>
-        <TopTable title="By reactions" posts={model.topByReactions} />
-        <TopTable title="By engagement rate" posts={model.topByRate} />
-      </details>
-    </>
+      <section className="panel">
+        <div className="section-head">
+          <h2 className="panel-title">Top posts</h2>
+        </div>
+        <TopTable title="By impressions" posts={model.topByImpressions} />
+        <details>
+          <summary className="muted">More sorts</summary>
+          <TopTable title="By reactions" posts={model.topByReactions} />
+          <TopTable title="By engagement rate" posts={model.topByRate} />
+        </details>
+      </section>
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bar, PillarChip, StatusChip } from "@/components/bits";
+import { PageHeader } from "@/components/page-header";
 import { getDb } from "@/lib/get-db";
 import { goalProgress, isStuckDrafting, linkedInProgress, nextDue, pipeline } from "@/lib/metrics";
 import { selectPlanningWeek } from "@/lib/metrics";
@@ -35,16 +36,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const goals = [...db.goals].sort((a, b) => a.order - b.order);
 
   return (
-    <>
-      <p className="lede">{db.settings.tagline}</p>
-
-      <p className="actions">
+    <div className="panels">
+      <PageHeader
+        title="Overview"
+        subtitle={db.settings.tagline}
+        action={{ href: query({ compose: "1", pillar, channel }), label: "New draft" }}
+      />
+      <p className="quiet-links">
         <Link href={query({ idea: "1", pillar, channel })}>New idea</Link>
-        <Link href={query({ compose: "1", pillar, channel })}>Draft a post</Link>
         <Link href={query({ metrics: "1", pillar, channel })}>Log metrics</Link>
       </p>
 
-      <section className="card week-card">
+      <section className="panel">
         <div className="week-head">
           <h2>
             {week.label} · {formatRange(week.start, week.end)}
@@ -71,7 +74,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <section className="goals">
+      <section className="panel">
+        <h2 className="panel-title">Goals</h2>
+        <div className="stat-row">
         {goals.map((goal) => {
           const progress = goalProgress(db, goal, now);
           const linked = goal.kind === "linkedin_posts" ? linkedInProgress(db.posts, goal, now) : null;
@@ -97,9 +102,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </article>
           );
         })}
+      </div>
       </section>
 
-      <section className="today-grid">
+      <section className="panel">
+        <h2 className="panel-title">Today</h2>
+        <div className="today-grid">
         <article className="card today">
           {due ? (
             <>
@@ -152,10 +160,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
           </article>
         </div>
+      </div>
       </section>
 
-      <div className="section-head">
-        <h2>Pipeline</h2>
+      <section className="panel">
+        <div className="section-head">
+        <h2 className="panel-title">Pipeline</h2>
         <div className="filters">
           <Filter href={query({ pillar, channel })} active={stage === "all"}>
             All
@@ -173,8 +183,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             Published {counts.Posted}
           </Filter>
         </div>
-      </div>
-      <div className="pipeline">
+        </div>
+        <div className="pipeline">
         {cards.map((post) => (
           <article key={post.id} className={`pipe ${post.pillar?.toLowerCase() ?? ""}`}>
             <Link href={`/posts/${post.id}`}>
@@ -189,7 +199,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </article>
         ))}
       </div>
-    </>
+      </section>
+    </div>
   );
 }
 

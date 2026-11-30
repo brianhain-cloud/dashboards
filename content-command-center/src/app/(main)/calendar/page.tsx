@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { getDb } from "@/lib/get-db";
 import { selectPlanningWeek } from "@/lib/metrics";
 import { addDaysKey, formatLongDate, formatRange, formatShortDate, formatTimeEt, isoToKey, monthGrid, monthKeyFromKey, shiftMonth, weekStartKeyFromKey } from "@/lib/time";
@@ -23,8 +24,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const extra = `${pillar ? `&pillar=${pillar}` : ""}${channel ? `&channel=${channel}` : ""}`;
 
   return (
-    <>
-      <p className="lede">America/New_York. This calendar plans posts. It does not publish them.</p>
+    <div className="panels">
+      <PageHeader
+        title="Calendar"
+        subtitle="America/New_York. This calendar plans posts. It does not publish them."
+        action={{ href: `/?compose=1${channel ? `&channel=${channel}` : ""}`, label: "New draft" }}
+      />
       <div className="toolbar">
         <div className="view-toggle">
           <Link href={`/calendar?view=week&start=${start}${extra}`} className={view === "week" ? "active" : ""}>
@@ -56,6 +61,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </>
         )}
       </div>
+      <div className="panel">
       {view === "week" ? (
         <div className="cal-week">
           {days.map((day) => {
@@ -103,6 +109,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           })}
         </div>
       )}
-    </>
+      </div>
+    </div>
   );
 }

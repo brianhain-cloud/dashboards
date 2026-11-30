@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { scoreIdea } from "@/app/actions";
 import { ChannelFace, PillarChip, StatusChip } from "@/components/bits";
+import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/post-row";
 import { asFormAction } from "@/lib/form-action";
 import { getDb } from "@/lib/get-db";
@@ -26,8 +27,12 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
     .sort((a, b) => (ideaScore(b) ?? -1) - (ideaScore(a) ?? -1) || (a.date ?? "9999").localeCompare(b.date ?? "9999"));
 
   return (
-    <>
-      <p className="lede">Score is impact × ease, each from 1 to 5. Empty scores were not in the Notion export.</p>
+    <div className="panels">
+      <PageHeader
+        title="Ideas"
+        subtitle="Score is impact times ease, each from 1 to 5. Empty scores were not in the export."
+        action={{ href: channel ? `/?idea=1&channel=${channel}` : "/?idea=1", label: "New idea" }}
+      />
       <form className="toolbar" method="get">
         {pillar ? <input type="hidden" name="pillar" value={pillar} /> : null}
         {channel ? <input type="hidden" name="channel" value={channel} /> : null}
@@ -35,14 +40,13 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
         <button className="btn" type="submit">
           Search
         </button>
-        <Link className="btn" href={channel ? `/?idea=1&channel=${channel}` : "/?idea=1"}>
-          New idea
-        </Link>
       </form>
       {ideas.length === 0 ? (
-        <EmptyState title="No ideas in this view" body="Capture one from New idea. It stays in the bank until you turn it into a draft." />
+        <div className="panel">
+          <EmptyState title="No ideas in this view" body="Capture one from New idea. It stays in the bank until you turn it into a draft." />
+        </div>
       ) : (
-        <div className="list">
+        <div className="panel list">
           {ideas.map((idea) => {
             const score = ideaScore(idea);
             const format = db.formats.find((item) => item.id === idea.formatId);
@@ -88,6 +92,6 @@ export default async function IdeasPage({ searchParams }: { searchParams: Promis
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -74,7 +74,6 @@ export function Shell({
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const channel = params.get("channel");
-  const title = pageTitle(pathname, params.get("status"));
 
   function keep(path: string) {
     const [base, query = ""] = path.split("?");
@@ -93,14 +92,6 @@ export function Shell({
     else next.delete("channel");
     const built = next.toString();
     return built ? `${pathname}?${built}` : pathname;
-  }
-
-  function composeHref() {
-    const next = new URLSearchParams(params.toString());
-    next.delete("idea");
-    next.delete("metrics");
-    next.set("compose", "1");
-    return `${pathname}?${next.toString()}`;
   }
 
   return (
@@ -160,29 +151,27 @@ export function Shell({
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <button className="icon-btn menu-btn" type="button" aria-label="Open menu" onClick={() => setOpen(true)}>
-            <Icon name="menu" />
-          </button>
-          <h1>{title}</h1>
-          <div className="chip-row">
-            <Link href={channelHref(null)} className={!channel ? "chip-link all active" : "chip-link all"}>
-              All channels
-            </Link>
-            {CHANNELS.map((key) => (
-              <Link key={key} href={channelHref(key)} className={channel === key ? "chip-link active" : "chip-link"}>
-                <ChannelDot channel={key} />
-                {key}
+          <div className="frame topbar-inner">
+            <button className="icon-btn menu-btn" type="button" aria-label="Open menu" onClick={() => setOpen(true)}>
+              <Icon name="menu" />
+            </button>
+            <div className="chip-row">
+              <Link href={channelHref(null)} className={!channel ? "chip-link all active" : "chip-link all"}>
+                All channels
               </Link>
-            ))}
-          </div>
-          <div className="top-actions">
-            <SyncControl initial={syncLabel} />
-            <Link className="btn primary" href={composeHref()}>
-              New draft
-            </Link>
+              {CHANNELS.map((key) => (
+                <Link key={key} href={channelHref(key)} className={channel === key ? "chip-link active" : "chip-link"}>
+                  <ChannelDot channel={key} />
+                  {key}
+                </Link>
+              ))}
+            </div>
+            <div className="top-actions">
+              <SyncControl initial={syncLabel} />
+            </div>
           </div>
         </header>
-        <div className="content">
+        <div className="content frame">
           {dataset === "sample" ? (
             <div className="sample-banner">Sample data for layout. Every title starts with [Sample]. These numbers are not Brian&apos;s.</div>
           ) : null}
@@ -215,21 +204,6 @@ function SyncControl({ initial }: { initial: string }) {
       {pending ? "Syncing…" : "Sync"}
     </button>
   );
-}
-
-function pageTitle(pathname: string, status: string | null) {
-  if (pathname === "/") return "Overview";
-  if (pathname.startsWith("/queue")) return status === "Drafting" ? "Drafts" : "Queue";
-  if (pathname.startsWith("/ideas")) return "Ideas";
-  if (pathname.startsWith("/analytics")) return "Analytics";
-  if (pathname.startsWith("/calendar")) return "Calendar";
-  if (pathname.startsWith("/goals")) return "Goals";
-  if (pathname.startsWith("/hooks")) return "Hooks & formats";
-  if (pathname.startsWith("/sources")) return "Source pieces";
-  if (pathname.startsWith("/import")) return "Import";
-  if (pathname.startsWith("/setup")) return "Settings";
-  if (pathname.startsWith("/posts")) return "Post";
-  return "Content";
 }
 
 function isActive(pathname: string, status: string | null, href: string) {

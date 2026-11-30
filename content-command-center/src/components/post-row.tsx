@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChannelDot, PillarChip, StatusChip } from "./bits";
 import { engagementRate, formatNumber, formatPercent } from "@/lib/metrics";
-import { formatShortDate, isoToKey } from "@/lib/time";
+import { formatTimeEt } from "@/lib/time";
 import type { Post } from "@/lib/types";
 
 export function PostRow({ post }: { post: Post; avatars?: Record<string, string | null> }) {
@@ -9,34 +9,21 @@ export function PostRow({ post }: { post: Post; avatars?: Record<string, string 
   const published = post.status === "Posted" || post.status === "Follow-up";
   const rate = engagementRate(post);
   const channel = post.channels[0];
+  const clock = formatTimeEt(post.date)?.replace(" ET", "") ?? "—";
   return (
-    <Link href={`/posts/${post.id}`} className="post-row">
+    <Link href={`/posts/${post.id}`} className="q-row">
+      <time>{post.date ? clock : "—"}</time>
       {channel ? <ChannelDot channel={channel} /> : <span className="cdot" />}
-      <div>
+      <div className="q-text">
         <div className="post-title">{post.title}</div>
         {preview && preview !== post.title ? <div className="post-preview">{preview}</div> : null}
-        <div className="post-meta">
-          <StatusChip status={post.status} />
-          <PillarChip pillar={post.pillar} />
-          <time>{formatShortDate(isoToKey(post.date))}</time>
-        </div>
       </div>
-      {published ? (
-        <div className="post-metrics">
-          <span>
-            {formatNumber(post.impressions)}
-            <small>Impr.</small>
-          </span>
-          <span>
-            {formatNumber((post.reactions ?? 0) + (post.comments ?? 0) + (post.reposts ?? 0))}
-            <small>Eng.</small>
-          </span>
-          <span>
-            {formatPercent(rate.value)}
-            <small>Rate</small>
-          </span>
-        </div>
-      ) : null}
+      <StatusChip status={post.status} />
+      <span className="q-pillar">
+        <PillarChip pillar={post.pillar} />
+      </span>
+      <span className="q-metric">{published ? formatNumber(post.impressions) : ""}</span>
+      <span className="q-metric">{published ? formatPercent(rate.value) : ""}</span>
     </Link>
   );
 }
