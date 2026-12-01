@@ -1,163 +1,234 @@
 import Link from "next/link";
-import { BreakdownChart, TrendChart } from "@/components/charts";
-import { PageHeader } from "@/components/page-header";
+import { NetworkAvatar } from "@/components/bits";
+import { Icon } from "@/components/icons";
 import { getDb } from "@/lib/get-db";
-import { buildAnalytics, engagementRate, formatNumber, formatPercent } from "@/lib/metrics";
-import { formatShortDate, isoToKey } from "@/lib/time";
-import { isChannel, isPillar } from "@/lib/types";
+import { buildAnalytics, engagementRate, formatNumber, formatPercent, linkedInProgress } from "@/lib/metrics";
+import { addDaysKey, formatKey, isoToKey, zonedKey } from "@/lib/time";
+import { BUFFER_CHANNELS, isChannel, isPillar, type Post } from "@/lib/types";
 
-export const metadata = { title: "Analytics" };
+export const metadata = { title: "Insights" };
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
   const db = await getDb();
+  const now = new Date();
+  const today = zonedKey(now);
   const pillar = isPillar(params.pillar) ? params.pillar : null;
   const channel = isChannel(params.channel) ? params.channel : null;
-  const range = params.range === "7" || params.range === "30" || params.range === "90" ? params.range : "all";
-  const now = new Date();
-  const fromMs = params.from ? new Date(`${params.from}T00:00:00Z`).getTime() : null;
-  const toMs = params.to ? new Date(`${params.to}T23:59:59Z`).getTime() : null;
-  const presetMs = range === "all" ? null : now.getTime() - Number(range) * 86_400_000;
-  const posts = db.posts.filter((post) => {
+  const custom = Boolean(params.from || params.to);
+  const range = custom ? "custom" : params.range === "7" || params.range === "mtd" || params.range === "30" ? params.range : "30";
+  const startKey = custom
+    ? params.from && /^\d{4}-\d{2}-\d{2}$/.test(params.from)
+      ? params.from
+      : "1970-01-01"
+    : range === "7"
+      ? addDaysKey(today, -6)
+      : range === "mtd"
+        ? `${today.slice(0, 7)}-01`
+        : addDaysKey(today, -29);
+  const endKey = custom && params.to && /^\d{4}-\d{2}-\d{2}$/.test(params.to) ? params.to : today;
+  const length = Math.max(1, daysBetween(startKey, endKey) + 1);
+  const prevEnd = addDaysKey(startKey, -1);
+  const prevStart = addDaysKey(prevEnd, -(length - 1));
+
+  const inWindow = (post: Post, start: string, end: string) => {
+    const key = isoToKey(post.date);
+    return !!key && key >= start && key <= end;
+  };
+  const base = db.posts.filter((post) => {
     if (pillar && post.pillar !== pillar) return false;
     if (channel && !post.channels.includes(channel)) return false;
-    if (!post.date) return true;
-    const time = new Date(post.date).getTime();
-    if (fromMs != null && time < fromMs) return false;
-    if (toMs != null && time > toMs) return false;
-    if (fromMs == null && toMs == null && presetMs != null && time < presetMs) return false;
     return true;
   });
-  const model = buildAnalytics(posts, db.formats);
-  const queryBase = `${channel ? `&channel=${channel}` : ""}${pillar ? `&pillar=${pillar}` : ""}`;
-  const engagements = model.totals.reactions + model.totals.comments + model.totals.reposts;
-  const overallRate = model.totals.impressions > 0 ? (engagements / model.totals.impressions) * 100 : null;
+  const current = base.filter((post) => inWindow(post, startKey, endKey));
+  const previous = base.filter((post) => inWindow(post, prevStart, prevEnd));
+  const model = buildAnalytics(current, db.formats);
+  const prevModel = buildAnalytics(previous, db.formats);
+  const query = `${channel ? `&channel=${channel}` : ""}${pillar ? `&pillar=${pillar}` : ""}`;
+  const goal = db.goals.find((item) => item.kind === "linkedin_posts");
+  const progress = goal ? linkedInProgress(db.posts, goal, now) : null;
+  const shortfall = progress ? Math.max(0, progress.target - progress.total) : null;
+  const networks = BUFFER_CHANNELS.filter((key) => !channel || key === channel);
 
   return (
-    <div className="panels">
-      <PageHeader
-        title="Analytics"
-        subtitle={`${model.withImpressions} of ${model.posts.length} published posts include impressions. Rate is reactions, comments, and reposts divided by impressions.`}
-      />
-      <div className="toolbar">
-        <div className="seg">
-          {(["7", "30", "90", "all"] as const).map((item) => (
-            <Link key={item} className={!params.from && !params.to && range === item ? "active" : ""} href={`/analytics?range=${item}${queryBase}`}>
-              {item === "all" ? "All" : `${item}d`}
-            </Link>
-          ))}
+    <div>
+      <header className="pub-top">
+        <div className="pub-title">
+          <Icon name="insights" size={18} />
+          <h1>Insights</h1>
         </div>
-        <form className="toolbar" method="get" style={{ margin: 0 }}>
+      </header>
+      <div className="insight-bar">
+        <div className="range">
+          <Link href={`/analytics?range=7${query}`} className={!custom && range === "7" ? "on" : ""}>
+            7 Days
+          </Link>
+          <Link href={`/analytics?range=30${query}`} className={!custom && range === "30" ? "on" : ""}>
+            30 Days
+          </Link>
+          <Link href={`/analytics?range=mtd${query}`} className={!custom && range === "mtd" ? "on" : ""}>
+            Month to Date
+          </Link>
+          <span className={custom ? "on" : ""}>Custom</span>
+        </div>
+        <form className="range" method="get">
           {channel ? <input type="hidden" name="channel" value={channel} /> : null}
           {pillar ? <input type="hidden" name="pillar" value={pillar} /> : null}
-          <input type="date" name="from" defaultValue={params.from ?? ""} aria-label="From" />
-          <input type="date" name="to" defaultValue={params.to ?? ""} aria-label="To" />
-          <button className="btn" type="submit">
+          <input type="date" name="from" defaultValue={params.from ?? startKey} aria-label="From" />
+          <input type="date" name="to" defaultValue={params.to ?? endKey} aria-label="To" />
+          <button className="btn-outline" type="submit">
             Apply
           </button>
         </form>
       </div>
-      <section className="panel kpis">
-        <Kpi label="Impressions" value={formatNumber(model.totals.impressions)} />
-        <Kpi label="Engagements" value={formatNumber(engagements)} />
-        <Kpi label="Engagement rate" value={formatPercent(overallRate)} hint={`Median ${formatPercent(model.medianRate)}`} />
-      </section>
-      <div className="panel chart-grid">
-        <article className="card chart-card">
-          <h3>Impressions and reactions by month</h3>
-          {model.trends.length ? <TrendChart data={model.trends} /> : <p className="muted">No dated posts in this filter.</p>}
-        </article>
-        <article className="card chart-card">
-          <h3>By pillar</h3>
-          <BreakdownChart rows={model.byPillar} colorByPillar />
-        </article>
-        <article className="card chart-card">
-          <h3>By format</h3>
-          <BreakdownChart rows={model.byFormat.slice(0, 8)} />
-        </article>
-        <article className="card chart-card">
-          <h3>By media</h3>
-          <BreakdownChart rows={model.byMedia} />
-        </article>
-        <article className="card chart-card">
-          <h3>By weekday (ET)</h3>
-          <BreakdownChart rows={model.byWeekday} />
-        </article>
-        <article className="card chart-card">
-          <h3>By hour (ET)</h3>
-          <BreakdownChart rows={model.byHour.filter((row) => row.posts > 0)} />
-        </article>
-      </div>
-      <p className="note">
-        {model.bestWeekday
-          ? `Highest median engagement rate by weekday, among weekdays with at least 5 posts: ${model.bestWeekday.label} (${formatPercent(model.bestWeekday.medianRate)}, ${model.bestWeekday.posts} posts). `
-          : "Not enough posts to rank weekdays. "}
-        {model.bestHour
-          ? `Best hour with at least 3 posts: ${model.bestHour.label} ET (${formatPercent(model.bestHour.medianRate)}, ${model.bestHour.posts} posts).`
-          : "Not enough posts to rank hours."}
-        {" "}Above median means a post&apos;s rate is higher than the median of posts that have one ({formatPercent(model.medianRate)}).
-      </p>
-      <section className="panel">
-        <div className="section-head">
-          <h2 className="panel-title">Top posts</h2>
-        </div>
-        <TopTable title="By impressions" posts={model.topByImpressions} />
-        <details>
-          <summary className="muted">More sorts</summary>
-          <TopTable title="By reactions" posts={model.topByReactions} />
-          <TopTable title="By engagement rate" posts={model.topByRate} />
+      <div className="tab-tools" style={{ justifyContent: "flex-end", display: "flex", gap: 8, marginTop: 8 }}>
+        <details className="drop">
+          <summary className="tz">
+            <Icon name="filter" size={14} /> {channel ?? "Channels"}
+          </summary>
+          <div className="drop-menu">
+            <Link href={`/analytics?range=${range}${pillar ? `&pillar=${pillar}` : ""}`}>All channels</Link>
+            {BUFFER_CHANNELS.map((key) => (
+              <Link key={key} href={`/analytics?range=${range}&channel=${key}${pillar ? `&pillar=${pillar}` : ""}`}>
+                {key}
+              </Link>
+            ))}
+          </div>
         </details>
+        <details className="drop">
+          <summary className="tz">
+            <Icon name="tag" size={14} /> {pillar ?? "Tags"}
+          </summary>
+          <div className="drop-menu">
+            <Link href={`/analytics?range=${range}${channel ? `&channel=${channel}` : ""}`}>All tags</Link>
+            {["Body", "Business", "Room", "Personal"].map((key) => (
+              <Link key={key} href={`/analytics?range=${range}&pillar=${key}${channel ? `&channel=${channel}` : ""}`}>
+                {key}
+              </Link>
+            ))}
+          </div>
+        </details>
+      </div>
+      {shortfall != null && shortfall > 0 ? (
+        <div className="takeaway">
+          <div>
+            <h2>Continue toward your posting goal</h2>
+            <p>
+              You’re {shortfall} {shortfall === 1 ? "post" : "posts"} short of the {progress?.target} LinkedIn posts goal this month.
+            </p>
+          </div>
+          <Link className="btn-outline" href="/publish?compose=1">
+            Create a Post
+          </Link>
+        </div>
+      ) : null}
+      <section className="insight-section">
+        <h2>
+          Summary <span className="muted">{formatKey(startKey, { month: "short", day: "numeric" })} – {formatKey(endKey, { month: "short", day: "numeric", year: "numeric" })}</span>
+        </h2>
+        <div className="insight-inner summary-grid">
+          <Stat label="Posts" current={model.posts.length} previous={prevModel.posts.length} />
+          <Stat label="Reactions" current={model.totals.reactions} previous={prevModel.totals.reactions} />
+          <Stat label="Comments" current={model.totals.comments} previous={prevModel.totals.comments} />
+          <Stat label="Eng. Rate" current={model.totals.medianRate} previous={prevModel.totals.medianRate} percent />
+        </div>
+      </section>
+      <section className="insight-section">
+        <h2>Top 5 posts</h2>
+        <div className="insight-inner">
+          {model.topByImpressions.filter((post) => post.impressions != null).slice(0, 5).length ? (
+            model.topByImpressions.slice(0, 5).map((post) => (
+              <Link key={post.id} href={`/posts/${post.id}`} className="top-row">
+                <span>
+                  <b>{post.title}</b>
+                  <span className="muted"> · {post.channels[0] ?? "Channel"}</span>
+                </span>
+                <span>{formatNumber(post.impressions)} impressions</span>
+              </Link>
+            ))
+          ) : (
+            <div className="empty-block">
+              <h2>No posts found in this range</h2>
+              <p>Try another date range.</p>
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="insight-section">
+        <h2>Performance</h2>
+        <div className="insight-inner">
+          <table className="perf">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th className="num">Posts</th>
+                <th className="num">Reactions</th>
+                <th className="num">Comments</th>
+                <th className="num">Eng. Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {networks.map((key) => {
+                const row = model.channels.find((item) => item.key === key);
+                return (
+                  <tr key={key}>
+                    <td>
+                      <span className="via">
+                        <NetworkAvatar channel={key} size={20} /> {key}
+                      </span>
+                    </td>
+                    <td className="num">{row?.posts ?? 0}</td>
+                    <td className="num">{formatNumber(row?.reactions ?? 0)}</td>
+                    <td className="num">{formatNumber(row?.comments ?? 0)}</td>
+                    <td className="num">{formatPercent(row?.medianRate ?? null)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="insight-section">
+        <h2>Posts</h2>
+        <div className="insight-inner">
+          {model.posts.length ? (
+            model.posts.slice(0, 8).map((post) => (
+              <Link key={post.id} href={`/posts/${post.id}`} className="top-row">
+                <span>{post.title}</span>
+                <span className="muted">
+                  {formatKey(isoToKey(post.date) ?? today, { month: "short", day: "numeric" })} · {formatPercent(engagementRate(post).value)}
+                </span>
+              </Link>
+            ))
+          ) : (
+            <div className="empty-block">
+              <h2>No posts in this range</h2>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
 }
 
-function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, current, previous, percent = false }: { label: string; current: number | null; previous: number | null; percent?: boolean }) {
+  const shown = percent ? formatPercent(current) : formatNumber(current ?? 0);
+  let delta: string | null = null;
+  if (previous != null && previous > 0 && current != null) {
+    const pct = Math.round(((current - previous) / previous) * 100);
+    delta = `${pct > 0 ? "+" : ""}${pct}%`;
+  }
   return (
-    <article className="card kpi">
+    <article>
       <span>{label}</span>
-      <strong>{value}</strong>
-      {hint ? <p className="muted">{hint}</p> : null}
+      <strong>{shown}</strong>
+      {delta ? <em>{delta}</em> : null}
     </article>
   );
 }
 
-function TopTable({ title, posts }: { title: string; posts: { id: string; title: string; date: string | null; impressions: number | null; reach: number | null; reactions: number | null; comments: number | null; reposts: number | null; networkEngagementRate: number | null; pillar: string | null }[] }) {
-  return (
-    <section style={{ marginBottom: 16 }}>
-      <h3>{title}</h3>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Post</th>
-              <th>Pillar</th>
-              <th>Date</th>
-              <th className="num">Impressions</th>
-              <th className="num">Reach</th>
-              <th className="num">Reactions</th>
-              <th className="num">Comments</th>
-              <th className="num">Rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            {posts.map((post) => (
-              <tr key={post.id}>
-                <td className="title-cell">
-                  <Link href={`/posts/${post.id}`}>{post.title}</Link>
-                </td>
-                <td>{post.pillar ?? "—"}</td>
-                <td>{formatShortDate(isoToKey(post.date))}</td>
-                <td className="num">{formatNumber(post.impressions)}</td>
-                <td className="num">{formatNumber(post.reach)}</td>
-                <td className="num">{formatNumber(post.reactions)}</td>
-                <td className="num">{formatNumber(post.comments)}</td>
-                <td className="num">{formatPercent(engagementRate(post).value)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
+function daysBetween(start: string, end: string): number {
+  const [sy, sm, sd] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86_400_000);
 }

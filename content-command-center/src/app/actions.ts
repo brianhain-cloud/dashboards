@@ -181,6 +181,7 @@ export async function saveDraft(formData: FormData): Promise<ActionResult> {
   });
   revalidatePath("/");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   const drafted = bufferIds.size;
   const lead = drafted
     ? `Saved ${drafted} Buffer draft${drafted === 1 ? "" : "s"}. Nothing was queued or published.`
@@ -279,6 +280,7 @@ export async function updatePost(formData: FormData): Promise<ActionResult> {
   revalidatePath(`/posts/${id}`);
   revalidatePath("/ideas");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   return { ok: true, message: "Saved." };
 }
 
@@ -322,6 +324,7 @@ export async function duplicatePost(formData: FormData): Promise<ActionResult> {
   });
   revalidatePath("/");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   revalidatePath("/ideas");
   return created ? { ok: true, message: "Duplicated as a draft." } : { ok: false, message: "That post is gone." };
 }
@@ -351,6 +354,7 @@ export async function deletePost(formData: FormData): Promise<ActionResult> {
   });
   revalidatePath("/");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   revalidatePath("/ideas");
   redirect("/queue");
 }
@@ -535,6 +539,7 @@ export async function syncBuffer(): Promise<ActionResult> {
     revalidatePath("/");
     revalidatePath("/analytics");
     revalidatePath("/queue");
+    revalidatePath("/publish");
     revalidatePath("/ideas");
     return { ok: summary.ok, message: summary.message };
   } catch (error) {

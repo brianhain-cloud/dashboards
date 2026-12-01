@@ -3,7 +3,9 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createIdea, logMetrics, saveDraft, type ActionResult } from "@/app/actions";
-import { CHANNELS, PILLARS } from "@/lib/types";
+import { NetworkAvatar } from "./bits";
+import { Icon } from "./icons";
+import { CHANNELS, PILLARS, isChannel } from "@/lib/types";
 
 export interface DialogFormat {
   id: string;
@@ -40,12 +42,14 @@ export function Dialogs({
   const pathname = usePathname();
   const router = useRouter();
   const mode = params.get("compose") ? "compose" : params.get("idea") ? "idea" : params.get("metrics") ? "metrics" : null;
+  const preset = params.get("for");
 
   function close() {
     const next = new URLSearchParams(params.toString());
     next.delete("compose");
     next.delete("idea");
     next.delete("metrics");
+    next.delete("for");
     const query = next.toString();
     router.push(query ? `${pathname}?${query}` : pathname);
   }
@@ -54,22 +58,23 @@ export function Dialogs({
     if (!mode) return;
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
-      const next = new URLSearchParams(params.toString());
-      next.delete("compose");
-      next.delete("idea");
-      next.delete("metrics");
-      const query = next.toString();
-      router.push(query ? `${pathname}?${query}` : pathname);
+      close();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, params, pathname, router]);
+  });
 
   if (!mode) return null;
+  if (mode === "compose") {
+    return (
+      <div className="modal-back compose-back" onClick={close} role="presentation">
+        <Composer formats={formats} bufferConfigured={bufferConfigured} onClose={close} initialChannel={isChannel(preset) ? preset : "LinkedIn"} />
+      </div>
+    );
+  }
   return (
     <div className="modal-back" onClick={close} role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(event) => event.stopPropagation()}>
-        {mode === "compose" ? <Composer formats={formats} bufferConfigured={bufferConfigured} onClose={close} /> : null}
         {mode === "idea" ? <IdeaForm formats={formats} bufferConfigured={bufferConfigured} onClose={close} /> : null}
         {mode === "metrics" ? <MetricsForm posts={posts} onClose={close} /> : null}
       </div>
@@ -79,90 +84,136 @@ export function Dialogs({
 
 const LIMITS: Record<string, number> = { LinkedIn: 3000, X: 280, Threads: 500, Instagram: 2200, Substack: 10000 };
 
-function Composer({ formats, bufferConfigured, onClose }: { formats: DialogFormat[]; bufferConfigured: boolean; onClose: () => void }) {
-  const [state, action] = useActionState(draftAction, empty);
+function Composer({
+  formats,
+  bufferConfigured,
+  onClose,
+  initialChannel,
+}: {
+  formats: DialogFormat[];
+  bufferConfigured: boolean;
+  onClose: () => void;
+  initialChannel: string;
+}) {
+  const [state, action, pending] = useActionState(draftAction, empty);
   const [text, setText] = useState("");
-  const [picked, setPicked] = useState<string[]>(["LinkedIn"]);
-  const [customize, setCustomize] = useState(false);
-  const [mediaNote, setMediaNote] = useState(false);
+  const [picked, setPicked] = useState<string[]>([initialChannel]);
+  const [preview, setPreview] = useState(true);
+  const [formatId, setFormatId] = useState("");
+  const [mediaNote, setMediaNote] = useState("");
   const tightest = picked.reduce((min, channel) => Math.min(min, LIMITS[channel] ?? 3000), 3000);
+  const left = tightest - text.length;
+  const primary = picked[0] ?? "LinkedIn";
   return (
-    <form action={action} className="composer-form">
-      <header>
-        <h2 id="dialog-title">New post</h2>
-        <button className="icon-btn" type="button" onClick={onClose} aria-label="Close">
-          ×
-        </button>
-      </header>
-      <div className="body">
-        <div className="channel-picker">
-          {CHANNELS.map((channel) => (
-            <label key={channel} className={picked.includes(channel) ? "on" : ""}>
-              <input
-                type="checkbox"
-                name="channels"
-                value={channel}
-                checked={picked.includes(channel)}
-                onChange={(event) => {
-                  setPicked((current) => (event.target.checked ? [...current, channel] : current.filter((item) => item !== channel)));
-                }}
-              />
-              {channel}
-            </label>
-          ))}
-        </div>
-        <textarea className="composer" name="text" placeholder="What do you want to share?" autoFocus required value={text} onChange={(event) => setText(event.target.value)} />
-        <div className="composer-meta">
-          <span className={text.length > tightest ? "form-error" : "muted"}>
-            {text.length}/{tightest}
-          </span>
-          {picked.map((channel) => (
-            <span key={channel} className="muted">
-              {channel} {text.length}/{LIMITS[channel]}
-            </span>
-          ))}
-        </div>
-        <div className="composer-tools">
-          <button type="button" className="btn" onClick={() => setMediaNote(true)}>
-            Attach media
-          </button>
-          <label className="checkline">
-            <input type="checkbox" checked={customize} onChange={(event) => setCustomize(event.target.checked)} />
-            Customize per network
-          </label>
-        </div>
-        {mediaNote ? <p className="muted">Media stays out of Buffer from this app. The draft text is what gets saved.</p> : null}
-        {customize ? (
-          <p className="muted">One draft is saved for each selected channel, using this text. Scheduling stays off.</p>
-        ) : null}
-        <div className="split">
-          <Select name="pillar" label="Tag" options={["", ...PILLARS]} />
-          <Select name="mediaFormat" label="Media" options={["", "Text", "Image", "Photo set", "Carousel"]} />
-          <label className="field">
-            <span>Format</span>
-            <select name="formatId" defaultValue="">
+    <div className={preview ? "composer-shell" : "composer-shell no-preview"} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(event) => event.stopPropagation()}>
+      <form action={action} className="composer-editor">
+        <header className="composer-head">
+          <h2 id="dialog-title">Create Post</h2>
+          <label className="switch">
+            Tags
+            <select className="tag-select" name="pillar" defaultValue="" aria-label="Tags">
               <option value="">None</option>
-              {formats.map((format) => (
-                <option key={format.id} value={format.id}>
-                  {format.name}
+              {PILLARS.map((pillar) => (
+                <option key={pillar} value={pillar}>
+                  {pillar}
                 </option>
               ))}
             </select>
           </label>
+          <div className="head-tools">
+            <details className="drop">
+              <summary className="tz">Templates</summary>
+              <div className="drop-menu">
+                <button type="button" onClick={() => setFormatId("")}>
+                  None
+                </button>
+                {formats.map((format) => (
+                  <button key={format.id} type="button" onClick={() => setFormatId(format.id)}>
+                    {format.name}
+                  </button>
+                ))}
+              </div>
+            </details>
+            <label className="switch">
+              <input type="checkbox" checked={preview} onChange={(event) => setPreview(event.target.checked)} />
+              Preview
+            </label>
+            <button className="icon-hit" type="button" onClick={onClose} aria-label="Close">
+              <Icon name="close" />
+            </button>
+          </div>
+        </header>
+        <div className="composer-body">
+          <div className="composer-channels">
+            {CHANNELS.map((channel) => (
+              <button
+                key={channel}
+                type="button"
+                className={picked.includes(channel) ? "ch-toggle on" : "ch-toggle"}
+                aria-pressed={picked.includes(channel)}
+                aria-label={channel}
+                onClick={() => setPicked((current) => (current.includes(channel) ? current.filter((item) => item !== channel) : [...current, channel]))}
+              >
+                <NetworkAvatar channel={channel} size={28} />
+              </button>
+            ))}
+          </div>
+          {picked.map((channel) => (
+            <input key={channel} type="hidden" name="channels" value={channel} />
+          ))}
+          <input type="hidden" name="formatId" value={formatId} />
+          <textarea className="composer" name="text" placeholder="Start writing or get inspired with Templates" autoFocus required value={text} onChange={(event) => setText(event.target.value)} />
+          <button type="button" className="drop-file" onClick={() => setMediaNote("Media stays in this draft note. It is not uploaded to Buffer.")}>
+            Drag & drop or select a file
+            <small>Files are not sent to Buffer from here.</small>
+          </button>
+          {mediaNote ? <p className="muted">{mediaNote}</p> : null}
+          <div className="composer-toolbar">
+            <span>{primary}</span>
+            <span className={left < 0 ? "over" : ""}>{left}</span>
+          </div>
+          <p className="sr-only">
+            {bufferConfigured
+              ? "Save Draft is the only action that runs. Nothing is queued, scheduled, or published."
+              : "BUFFER_API_KEY is not set, so Save Draft stays on this machine. Nothing is sent to Buffer."}
+          </p>
+          {state.message ? <p className={state.ok ? "form-ok" : "form-error"}>{state.message}</p> : null}
         </div>
-        <p className="muted" style={{ margin: 0 }}>
-          {bufferConfigured
-            ? "Save as draft only. LinkedIn, X, and Threads are created in Buffer as drafts. Nothing is queued or published."
-            : "BUFFER_API_KEY is not set, so this stays a local draft. Nothing is sent to Buffer."}
-        </p>
-        {state.message ? <p className={state.ok ? "form-ok" : "form-error"}>{state.message}</p> : null}
-      </div>
-      <footer>
-        <span className="b-disabled">Add to queue</span>
-        <span className="b-disabled">Share now</span>
-        <Submit label="Save as draft" />
-      </footer>
-    </form>
+        <footer className="composer-foot">
+          <div className="left">
+            <button className="btn-save" type="submit" disabled={pending}>
+              {pending ? "Saving…" : "Save Draft"}
+            </button>
+          </div>
+          <div className="right">
+            <button type="button" className="btn-outline" disabled title="Drafts only. This app cannot schedule or publish.">
+              Next Available
+            </button>
+            <button type="button" className="btn-schedule" disabled title="Drafts only. This app cannot schedule or publish.">
+              Schedule Post
+            </button>
+          </div>
+        </footer>
+      </form>
+      <aside className="composer-preview">
+        <h3>
+          {primary} Preview <Icon name="eye" size={14} />
+        </h3>
+        {text ? (
+          <div className="preview-card">
+            <div className="who">
+              <NetworkAvatar channel={primary} size={28} />
+              <span>{primary}</span>
+            </div>
+            <p>{text}</p>
+          </div>
+        ) : (
+          <div className="preview-empty">
+            <p>See your post’s preview here</p>
+          </div>
+        )}
+      </aside>
+    </div>
   );
 }
 
@@ -172,8 +223,8 @@ function IdeaForm({ formats, bufferConfigured, onClose }: { formats: DialogForma
     <form action={action}>
       <header>
         <h2 id="dialog-title">New idea</h2>
-        <button className="icon-btn" type="button" onClick={onClose} aria-label="Close">
-          ×
+        <button className="icon-btn icon-hit" type="button" onClick={onClose} aria-label="Close">
+          <Icon name="close" />
         </button>
       </header>
       <div className="body">
@@ -243,8 +294,8 @@ function MetricsForm({ posts, onClose }: { posts: DialogPost[]; onClose: () => v
     <form action={action}>
       <header>
         <h2 id="dialog-title">Log metrics</h2>
-        <button className="icon-btn" type="button" onClick={onClose} aria-label="Close">
-          ×
+        <button className="icon-hit" type="button" onClick={onClose} aria-label="Close">
+          <Icon name="close" />
         </button>
       </header>
       <div className="body">

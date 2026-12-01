@@ -5,7 +5,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   const next = new URLSearchParams();
   if (params.status === "Drafting") next.set("tab", "drafts");
   else if (params.status === "Posted") next.set("tab", "sent");
-  else next.set("tab", "queue");
   if (params.channel) next.set("channel", params.channel);
-  redirect(`/?${next.toString()}`);
+  const built = next.toString();
+  redirect(built ? `/publish?${built}` : "/publish");
 }

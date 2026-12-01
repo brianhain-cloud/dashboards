@@ -2,8 +2,8 @@ import type { Post } from "./types";
 
 export const IDEA_COLUMNS = [
   { id: "unassigned", label: "Unassigned" },
-  { id: "todo", label: "To do" },
-  { id: "progress", label: "In progress" },
+  { id: "todo", label: "To Do" },
+  { id: "progress", label: "In Progress" },
   { id: "done", label: "Done" },
 ] as const;
 

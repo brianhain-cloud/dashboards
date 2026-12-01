@@ -129,13 +129,12 @@ Analytics trends group posts by the month they were published. Each sync also st
 
 ## Sections
 
-- **Home** — New idea, Draft a post, Log metrics, the week strip, three goals, the next due piece, drafting and comment checks, pipeline.
-- **Calendar** — week and month.
-- **Queue** — planned and posted, filterable by channel and status.
-- **Ideas** — impact, ease, pillar, format, hook.
-- **Composer** — write, pick channels, save a Buffer draft. The button does not schedule.
-- **Analytics** — per channel and per post, trends, pillar, format, media, weekday, hour, top posts.
-- **Goals** — the three targets plus the inquiries tracker.
+- **Home** — greeting, streak and goal from stored posts, weekly pulse, latest drafts, upcoming planned posts.
+- **Publish** — queue time slots, drafts, and sent posts, plus week and month calendar. Add to Queue, Next Available, and Schedule Post stay disabled.
+- **Create** — ideas board (Unassigned, To Do, In Progress, Done). Templates and Feeds are placeholders.
+- **Insights** — range, summary, top posts, and performance from stored metrics. No follower chart, because follower counts are not stored.
+- **Composer** — write, pick channels, save a Buffer draft. Save Draft is the only action that runs.
+- **Goals** — the three targets plus the inquiries tracker, linked from the organization menu.
 - **Hooks & formats** — the library and the ten shapes.
 - **Source pieces** — pillar pieces, with linked posts against the repurpose target.
 - **Import** — Notion files and the generic schema.
