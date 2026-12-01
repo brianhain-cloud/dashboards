@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { createIdea, logMetrics, saveDraft, type ActionResult } from "@/app/actions";
 import { CHANNELS, PILLARS } from "@/lib/types";
 
@@ -77,23 +77,67 @@ export function Dialogs({
   );
 }
 
+const LIMITS: Record<string, number> = { LinkedIn: 3000, X: 280, Threads: 500, Instagram: 2200, Substack: 10000 };
+
 function Composer({ formats, bufferConfigured, onClose }: { formats: DialogFormat[]; bufferConfigured: boolean; onClose: () => void }) {
   const [state, action] = useActionState(draftAction, empty);
+  const [text, setText] = useState("");
+  const [picked, setPicked] = useState<string[]>(["LinkedIn"]);
+  const [customize, setCustomize] = useState(false);
+  const [mediaNote, setMediaNote] = useState(false);
+  const tightest = picked.reduce((min, channel) => Math.min(min, LIMITS[channel] ?? 3000), 3000);
   return (
-    <form action={action}>
+    <form action={action} className="composer-form">
       <header>
-        <h2 id="dialog-title">Draft a post</h2>
+        <h2 id="dialog-title">New post</h2>
         <button className="icon-btn" type="button" onClick={onClose} aria-label="Close">
           ×
         </button>
       </header>
       <div className="body">
-        <ChannelPicker />
-        <input className="composer" name="title" placeholder="Title, optional" aria-label="Title" style={{ minHeight: 0, fontWeight: 700 }} />
-        <textarea className="composer" name="text" placeholder="What do you want to share?" autoFocus required />
+        <div className="channel-picker">
+          {CHANNELS.map((channel) => (
+            <label key={channel} className={picked.includes(channel) ? "on" : ""}>
+              <input
+                type="checkbox"
+                name="channels"
+                value={channel}
+                checked={picked.includes(channel)}
+                onChange={(event) => {
+                  setPicked((current) => (event.target.checked ? [...current, channel] : current.filter((item) => item !== channel)));
+                }}
+              />
+              {channel}
+            </label>
+          ))}
+        </div>
+        <textarea className="composer" name="text" placeholder="What do you want to share?" autoFocus required value={text} onChange={(event) => setText(event.target.value)} />
+        <div className="composer-meta">
+          <span className={text.length > tightest ? "form-error" : "muted"}>
+            {text.length}/{tightest}
+          </span>
+          {picked.map((channel) => (
+            <span key={channel} className="muted">
+              {channel} {text.length}/{LIMITS[channel]}
+            </span>
+          ))}
+        </div>
+        <div className="composer-tools">
+          <button type="button" className="btn" onClick={() => setMediaNote(true)}>
+            Attach media
+          </button>
+          <label className="checkline">
+            <input type="checkbox" checked={customize} onChange={(event) => setCustomize(event.target.checked)} />
+            Customize per network
+          </label>
+        </div>
+        {mediaNote ? <p className="muted">Media stays out of Buffer from this app. The draft text is what gets saved.</p> : null}
+        {customize ? (
+          <p className="muted">One draft is saved for each selected channel, using this text. Scheduling stays off.</p>
+        ) : null}
         <div className="split">
-          <Select name="pillar" label="Pillar" options={["", ...PILLARS]} />
-          <Select name="mediaFormat" label="Media" options={["", "Text", "Image", "Photo set", "Carousel", "Article", "Link share", "Video"]} />
+          <Select name="pillar" label="Tag" options={["", ...PILLARS]} />
+          <Select name="mediaFormat" label="Media" options={["", "Text", "Image", "Photo set", "Carousel"]} />
           <label className="field">
             <span>Format</span>
             <select name="formatId" defaultValue="">
@@ -106,21 +150,17 @@ function Composer({ formats, bufferConfigured, onClose }: { formats: DialogForma
             </select>
           </label>
         </div>
-        <label className="field">
-          <span>Hook</span>
-          <input name="hook" placeholder="Opening line" />
-        </label>
         <p className="muted" style={{ margin: 0 }}>
           {bufferConfigured
-            ? "LinkedIn, X, and Threads are saved in Buffer as drafts. This app cannot queue, schedule, or publish."
-            : "BUFFER_API_KEY is not set. This saves a local draft only. Nothing is sent to Buffer."}{" "}
-          Instagram and Substack stay in this app.
+            ? "Save as draft only. LinkedIn, X, and Threads are created in Buffer as drafts. Nothing is queued or published."
+            : "BUFFER_API_KEY is not set, so this stays a local draft. Nothing is sent to Buffer."}
         </p>
         {state.message ? <p className={state.ok ? "form-ok" : "form-error"}>{state.message}</p> : null}
       </div>
       <footer>
-        <span className="muted">Drafts only</span>
-        <Submit label="Save draft" />
+        <span className="b-disabled">Add to queue</span>
+        <span className="b-disabled">Share now</span>
+        <Submit label="Save as draft" />
       </footer>
     </form>
   );

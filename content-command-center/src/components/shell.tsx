@@ -103,38 +103,34 @@ export function Shell({
             <Bolt size={16} />
           </span>
           <div className="brand-copy">
-            <strong>{owner}</strong>
-            <span>Content</span>
+            <strong>Content</strong>
+            <span>{owner}</span>
           </div>
           <button className="collapse-btn" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed((value) => !value)}>
             <Icon name={collapsed ? "expand" : "collapse"} />
           </button>
         </div>
         <div className="side-scroll">
-          <div className="nav-label">Channels</div>
+          <Link href="/" className={!channel && pathname === "/" ? "channel-link active" : "channel-link"} onClick={() => setOpen(false)}>
+            <span className="cdot" />
+            <span>All channels</span>
+            <span className="channel-count">{channels.filter((item) => item.key === "LinkedIn" || item.key === "X" || item.key === "Threads").reduce((sum, item) => sum + item.count, 0)}</span>
+          </Link>
           {channels
             .filter((item) => item.key === "LinkedIn" || item.key === "X" || item.key === "Threads")
             .map((item) => (
-              <Link key={item.key} href={channelHref(channel === item.key ? null : item.key)} className={channel === item.key ? "channel-link active" : "channel-link"} onClick={() => setOpen(false)}>
+              <Link key={item.key} href={`/?channel=${item.key}`} className={channel === item.key ? "channel-link active" : "channel-link"} onClick={() => setOpen(false)}>
                 <ChannelDot channel={item.key} />
                 <span>{item.key}</span>
                 <span className="channel-count">{item.count}</span>
               </Link>
             ))}
-          {SECTIONS.map((section) => (
-            <div key={section.label}>
-              <div className="nav-label">{section.label}</div>
-              {section.links.map((link) => {
-                const active = isActive(pathname, params.get("status"), link.href);
-                return (
-                  <Link key={link.href} href={keep(link.href)} className={active ? "nav-link active" : "nav-link"} onClick={() => setOpen(false)}>
-                    <Icon name={link.icon} />
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+          <Link href="/ideas" className={pathname.startsWith("/ideas") ? "nav-link active" : "nav-link"} onClick={() => setOpen(false)}>
+            <span>Create</span>
+          </Link>
+          <Link href="/analytics" className={pathname.startsWith("/analytics") ? "nav-link active" : "nav-link"} onClick={() => setOpen(false)}>
+            <span>Analyze</span>
+          </Link>
         </div>
         <div className="side-foot">
           <Link href={keep("/setup")} className={pathname.startsWith("/setup") ? "nav-link active" : "nav-link"}>

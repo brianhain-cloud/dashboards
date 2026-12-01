@@ -26,7 +26,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           return {
             key,
             avatarUrl: row?.avatarUrl ?? null,
-            count: db.posts.filter((post) => post.channels.includes(key)).length,
+            count: db.posts.filter((post) => post.channels.includes(key) && post.status === "Scheduled").length,
           };
         })}
       >
