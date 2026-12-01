@@ -20,7 +20,17 @@ export function ChannelFace({ channel, avatarUrl }: { channel: string; avatarUrl
       </span>
     );
   }
-  return <ChannelDot channel={channel} />;
+  return <NetworkAvatar channel={channel} size={22} />;
+}
+
+export function NetworkAvatar({ channel, size = 28 }: { channel: string; size?: number }) {
+  const mark = channel === "LinkedIn" ? "in" : channel === "X" ? "X" : channel === "Threads" ? "@" : channel === "Instagram" ? "Ig" : channel.slice(0, 1);
+  return (
+    <span className={`navatar nv-${channel.toLowerCase()}`} style={{ width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.38)) }} title={channel}>
+      <span>{mark}</span>
+      <i className={`nbadge nb-${channel.toLowerCase()}`} />
+    </span>
+  );
 }
 
 export function PillarChip({ pillar }: { pillar: Pillar | null }) {

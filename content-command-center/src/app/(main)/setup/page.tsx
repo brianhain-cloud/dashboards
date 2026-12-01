@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { updateSettings } from "@/app/actions";
 import { asFormAction } from "@/lib/form-action";
 import { bufferOrganizationId, isBufferConfigured } from "@/lib/config";
@@ -9,10 +10,18 @@ export default async function SetupPage() {
   const db = await getDb();
   return (
     <>
-      <header className="page-head">
-        <h1 className="page-title">Setup & help</h1>
-        <p>One password. Drafts and ideas only. Dates display in America/New_York.</p>
+      <header className="page-header">
+        <div>
+          <h1>Settings</h1>
+          <p>Drafts and ideas only. Dates display in America/New_York.</p>
+        </div>
       </header>
+      <nav className="quiet-links">
+        <Link href="/goals">Goals</Link>
+        <Link href="/hooks">Hooks and formats</Link>
+        <Link href="/sources">Source pieces</Link>
+        <Link href="/import">Import</Link>
+      </nav>
       <article className="card pad">
         <h2>Drafts only</h2>
         <p>

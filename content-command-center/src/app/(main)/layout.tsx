@@ -11,14 +11,12 @@ export const dynamic = "force-dynamic";
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   if (!(await isAuthed())) redirect("/login");
   const db = await getDb();
-  const last = db.syncRuns[0];
   return (
     <Suspense>
       <Shell
         owner={db.settings.ownerName}
         dataset={db.dataset}
         bufferConfigured={isBufferConfigured()}
-        syncLabel={last ? last.message : "Not synced with Buffer yet"}
         formats={db.formats.map((format) => ({ id: format.id, name: format.name }))}
         posts={db.posts.map((post) => ({ id: post.id, title: post.title, status: post.status }))}
         channels={CHANNELS.map((key) => {
@@ -26,7 +24,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           return {
             key,
             avatarUrl: row?.avatarUrl ?? null,
-            count: db.posts.filter((post) => post.channels.includes(key)).length,
+            count: db.posts.filter((post) => post.channels.includes(key) && post.status === "Scheduled").length,
           };
         })}
       >

@@ -55,6 +55,7 @@ function blankPost(partial: Partial<Post> & Pick<Post, "title" | "status">): Pos
     notionUrl: null,
     sourcePieceIds: [],
     composeGroupId: null,
+    boardColumn: null,
     createdAt: now,
     updatedAt: now,
     sample: false,
@@ -107,6 +108,7 @@ export async function createIdea(formData: FormData): Promise<ActionResult> {
         formatId,
         date,
         bufferIdeaId,
+        boardColumn: "unassigned",
         source: bufferIdeaId ? "Buffer idea" : "Command center",
       }),
     );
@@ -179,6 +181,7 @@ export async function saveDraft(formData: FormData): Promise<ActionResult> {
   });
   revalidatePath("/");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   const drafted = bufferIds.size;
   const lead = drafted
     ? `Saved ${drafted} Buffer draft${drafted === 1 ? "" : "s"}. Nothing was queued or published.`
@@ -277,6 +280,7 @@ export async function updatePost(formData: FormData): Promise<ActionResult> {
   revalidatePath(`/posts/${id}`);
   revalidatePath("/ideas");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   return { ok: true, message: "Saved." };
 }
 
@@ -296,6 +300,52 @@ export async function scoreIdea(formData: FormData): Promise<ActionResult> {
   return { ok: true, message: "Score saved." };
 }
 
+export async function duplicatePost(formData: FormData): Promise<ActionResult> {
+  await requireUser();
+  const id = String(formData.get("id") ?? "");
+  let created = false;
+  await updateDb((db) => {
+    const post = db.posts.find((item) => item.id === id);
+    if (!post) return;
+    created = true;
+    const now = new Date().toISOString();
+    db.posts.unshift({
+      ...post,
+      id: randomUUID(),
+      status: "Drafting",
+      bufferPostId: null,
+      bufferIdeaId: null,
+      notionId: null,
+      notionUrl: null,
+      source: "Duplicate",
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+  revalidatePath("/");
+  revalidatePath("/queue");
+  revalidatePath("/publish");
+  revalidatePath("/ideas");
+  return created ? { ok: true, message: "Duplicated as a draft." } : { ok: false, message: "That post is gone." };
+}
+
+export async function moveIdea(formData: FormData): Promise<ActionResult> {
+  await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const column = String(formData.get("column") ?? "");
+  if (column !== "unassigned" && column !== "todo" && column !== "progress" && column !== "done") {
+    return { ok: false, message: "Unknown column." };
+  }
+  await updateDb((db) => {
+    const post = db.posts.find((item) => item.id === id);
+    if (!post) return;
+    post.boardColumn = column;
+    post.updatedAt = new Date().toISOString();
+  });
+  revalidatePath("/ideas");
+  return { ok: true, message: "Moved." };
+}
+
 export async function deletePost(formData: FormData): Promise<ActionResult> {
   await requireUser();
   const id = String(formData.get("id") ?? "");
@@ -304,6 +354,7 @@ export async function deletePost(formData: FormData): Promise<ActionResult> {
   });
   revalidatePath("/");
   revalidatePath("/queue");
+  revalidatePath("/publish");
   revalidatePath("/ideas");
   redirect("/queue");
 }
@@ -488,6 +539,7 @@ export async function syncBuffer(): Promise<ActionResult> {
     revalidatePath("/");
     revalidatePath("/analytics");
     revalidatePath("/queue");
+    revalidatePath("/publish");
     revalidatePath("/ideas");
     return { ok: summary.ok, message: summary.message };
   } catch (error) {

@@ -53,6 +53,8 @@ export interface Post {
   notionUrl: string | null;
   sourcePieceIds: string[];
   composeGroupId: string | null;
+  /** Ideas board column. Missing means the board derives one. */
+  boardColumn?: "unassigned" | "todo" | "progress" | "done" | null;
   createdAt: string;
   updatedAt: string;
   /** True only on rows in the sample dataset. */
