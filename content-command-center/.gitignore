@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env.local
+data/store.json
+data/store.sample.json
+data/*.tmp
+*.tsbuildinfo
